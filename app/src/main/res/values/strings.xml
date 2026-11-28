@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fossile Clock</string>
+
+    <string name="tab_clock">Clock</string>
+    <string name="tab_alarm">Alarm</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_stopwatch">Stopwatch</string>
+
+    <string name="placeholder_clock">Local time and world clock will appear here.</string>
+    <string name="placeholder_timer">Countdown timers will appear here.</string>
+    <string name="placeholder_stopwatch">Elapsed time and laps will appear here.</string>
+
+    <!-- Alarm list -->
+    <string name="alarm_list_empty_description">Tap + to add your first alarm.</string>
+    <string name="action_add_alarm">Add alarm</string>
+    <string name="action_more">More options</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Repeat summary -->
+    <string name="repeat_once">Once</string>
+    <string name="repeat_every_day">Every day</string>
+    <string name="repeat_weekdays">Weekdays</string>
+    <string name="repeat_weekend">Weekends</string>
+
+    <!-- Alarm editor -->
+    <string name="alarm_edit_new_title">New alarm</string>
+    <string name="alarm_edit_title">Edit alarm</string>
+    <string name="alarm_label">Label</string>
+    <string name="alarm_enabled">Alarm on</string>
+    <string name="repeat_label">Repeat</string>
+    <string name="time_picker_title">Set time</string>
+    <string name="delete_alarm_title">Delete alarm?</string>
+    <string name="delete_alarm_message">This alarm will be removed permanently.</string>
+
+    <!-- Ringing -->
+    <string name="notification_channel_alarm">Alarms</string>
+    <string name="notification_channel_alarm_description">Alarms that are currently ringing</string>
+    <string name="alarm_ringing_default_label">Alarm</string>
+    <string name="alarm_action_stop">Stop</string>
+    <string name="alarm_action_snooze">Snooze</string>
+
+    <!-- Full-screen intent permission warning -->
+    <string name="fsi_banner_title">Alarms can\'t open over the lock screen</string>
+    <string name="fsi_banner_message">Allow full-screen notifications so alarms can take over the screen when they ring.</string>
+    <string name="fsi_banner_action">Open settings</string>
+</resources>
