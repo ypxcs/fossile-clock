@@ -1,0 +1,10 @@
+# Normalise text files so contributors on any platform commit the same bytes.
+* text=auto
+
+# Windows batch files must keep CRLF or cmd.exe can mis-parse labels.
+*.bat text eol=crlf
+
+# Binaries Git should never try to diff or convert.
+*.jar binary
+*.png binary
+*.webp binary
