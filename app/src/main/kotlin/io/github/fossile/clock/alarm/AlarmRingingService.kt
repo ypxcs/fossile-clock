@@ -4,7 +4,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
@@ -16,11 +15,12 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.fossile.clock.model.Alarm
+import io.github.fossile.clock.model.AlarmSound
 
 /**
  * Rings a firing alarm: an ongoing foreground service of type `mediaPlayback` that
- * loops the system alarm sound, vibrates and holds a partial wake lock until the
- * user stops or snoozes.
+ * loops the alarm's own sound (defaulting to the device alarm sound), vibrates and
+ * holds a partial wake lock until the user stops or snoozes.
  *
  * The alarm's fields are passed in as intent extras so the service can post its
  * notification immediately, without a database round trip inside the
@@ -35,6 +35,7 @@ class AlarmRingingService : Service() {
     private var alarmId: Long = Alarm.NO_ID
     private var snoozeMinutes: Int = Alarm.DEFAULT_SNOOZE_MINUTES
     private var vibrate: Boolean = true
+    private var sound: AlarmSound = AlarmSound.Default
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -63,6 +64,7 @@ class AlarmRingingService : Service() {
         snoozeMinutes = intent?.getIntExtra(EXTRA_SNOOZE_MINUTES, Alarm.DEFAULT_SNOOZE_MINUTES)
             ?: Alarm.DEFAULT_SNOOZE_MINUTES
         vibrate = intent?.getBooleanExtra(EXTRA_VIBRATE, true) ?: true
+        sound = AlarmSound.fromStored(intent?.getStringExtra(EXTRA_RINGTONE_URI))
 
         ServiceCompat.startForeground(
             this,
@@ -95,23 +97,12 @@ class AlarmRingingService : Service() {
         player?.runCatching { release() }
         player = null
 
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        // A silent alarm deliberately has no candidates; a custom sound falls back
+        // to the default, so a deleted file still wakes the user.
+        val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            ?: return
-        player = runCatching {
-            MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                setDataSource(this@AlarmRingingService, uri)
-                isLooping = true
-                prepare()
-                start()
-            }
-        }.getOrNull()
+        player = sound.playbackCandidates(defaultUri?.toString())
+            .firstNotNullOfOrNull { AlarmSoundPlayer.open(this, it) }
     }
 
     private fun startVibration() {
@@ -172,6 +163,7 @@ class AlarmRingingService : Service() {
         const val EXTRA_LABEL = "alarm_label"
         const val EXTRA_SNOOZE_MINUTES = "alarm_snooze_minutes"
         const val EXTRA_VIBRATE = "alarm_vibrate"
+        const val EXTRA_RINGTONE_URI = "alarm_ringtone_uri"
 
         private const val WAKE_LOCK_TAG = "FossileClock:ringing"
         private const val WAKE_LOCK_TIMEOUT_MILLIS = 10 * 60 * 1000L
@@ -185,6 +177,7 @@ class AlarmRingingService : Service() {
                 putExtra(EXTRA_LABEL, alarm.label)
                 putExtra(EXTRA_SNOOZE_MINUTES, alarm.snoozeMinutes)
                 putExtra(EXTRA_VIBRATE, alarm.vibrate)
+                putExtra(EXTRA_RINGTONE_URI, alarm.ringtoneUri)
             }
             ContextCompat.startForegroundService(context, intent)
         }

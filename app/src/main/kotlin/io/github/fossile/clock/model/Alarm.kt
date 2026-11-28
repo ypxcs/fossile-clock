@@ -3,9 +3,9 @@ package io.github.fossile.clock.model
 /**
  * Domain representation of an alarm, independent of how it is stored.
  *
- * [vibrate], [ringtoneUri] and [snoozeMinutes] are persisted from the start even
- * though the current UI does not expose them yet, so the ringing phases can use
- * them without a database migration.
+ * [ringtoneUri] holds the persisted form of an [AlarmSound]: `null` for the device's
+ * default alarm sound, [AlarmSound.SILENT] for a silent alarm, otherwise a content
+ * URI. Use [AlarmSound.fromStored] instead of interpreting the string directly.
  */
 data class Alarm(
     val id: Long = NO_ID,

@@ -1,6 +1,7 @@
 package io.github.fossile.clock.data.local
 
 import io.github.fossile.clock.model.Alarm
+import io.github.fossile.clock.model.AlarmSound
 import io.github.fossile.clock.model.DaysOfWeek
 import java.time.DayOfWeek
 import org.junit.Assert.assertEquals
@@ -40,5 +41,12 @@ class AlarmMapperTest {
         val days = DaysOfWeek.of(DayOfWeek.MONDAY, DayOfWeek.SATURDAY)
 
         assertEquals(days.mask, Alarm(hour = 1, minute = 0, days = days).toEntity().daysMask)
+    }
+
+    @Test
+    fun `silent ringtone survives the round trip`() {
+        val alarm = Alarm(hour = 6, minute = 0, ringtoneUri = AlarmSound.SILENT)
+
+        assertEquals(AlarmSound.SILENT, alarm.toEntity().toDomain().ringtoneUri)
     }
 }
