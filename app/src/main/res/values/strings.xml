@@ -35,6 +35,18 @@
     <string name="time_picker_title">Set time</string>
     <string name="delete_alarm_title">Delete alarm?</string>
     <string name="delete_alarm_message">This alarm will be removed permanently.</string>
+    <string name="alarm_vibrate">Vibrate</string>
+    <string name="alarm_sound">Alarm sound</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_sound_default">Default alarm sound</string>
+    <string name="alarm_sound_silent">Silent</string>
+    <string name="alarm_sound_unknown">Unavailable sound</string>
+    <string name="alarm_sound_picker_title">Alarm sound</string>
+    <string name="snooze_duration_title">Snooze length</string>
+    <plurals name="snooze_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 
     <!-- Ringing -->
     <string name="notification_channel_alarm">Alarms</string>

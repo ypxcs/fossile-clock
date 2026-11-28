@@ -9,6 +9,7 @@ import io.github.fossile.clock.alarm.AlarmScheduler
 import io.github.fossile.clock.data.AlarmRepository
 import io.github.fossile.clock.di.AppContainer
 import io.github.fossile.clock.model.Alarm
+import io.github.fossile.clock.model.AlarmSound
 import io.github.fossile.clock.model.DaysOfWeek
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,9 @@ data class AlarmEditUiState(
     val days: DaysOfWeek = DaysOfWeek(DaysOfWeek.NONE),
     val label: String = "",
     val enabled: Boolean = true,
+    val vibrate: Boolean = true,
+    val ringtoneUri: String? = null,
+    val snoozeMinutes: Int = Alarm.DEFAULT_SNOOZE_MINUTES,
     val isNew: Boolean = true,
     val isLoaded: Boolean = true,
 ) {
@@ -33,17 +37,12 @@ data class AlarmEditUiState(
 
 /**
  * Backs the add/edit alarm screen. [alarmId] of [Alarm.NO_ID] means "new alarm".
- *
- * Fields that the UI does not edit yet (vibrate, ringtone, snooze) are carried
- * over from the stored alarm so saving never silently resets them.
  */
 class AlarmEditViewModel(
     private val repository: AlarmRepository,
     private val scheduler: AlarmScheduler,
     private val alarmId: Long,
 ) : ViewModel() {
-
-    private var original: Alarm? = null
 
     private val _uiState = MutableStateFlow(AlarmEditUiState(isNew = alarmId == Alarm.NO_ID, isLoaded = alarmId == Alarm.NO_ID))
     val uiState: StateFlow<AlarmEditUiState> = _uiState.asStateFlow()
@@ -52,7 +51,6 @@ class AlarmEditViewModel(
         if (alarmId != Alarm.NO_ID) {
             viewModelScope.launch {
                 val stored = repository.getAlarm(alarmId)
-                original = stored
                 _uiState.update { current ->
                     if (stored == null) {
                         current.copy(isLoaded = true)
@@ -63,6 +61,9 @@ class AlarmEditViewModel(
                             days = stored.days,
                             label = stored.label,
                             enabled = stored.enabled,
+                            vibrate = stored.vibrate,
+                            ringtoneUri = stored.ringtoneUri,
+                            snoozeMinutes = stored.snoozeMinutes,
                             isNew = false,
                             isLoaded = true,
                         )
@@ -82,9 +83,16 @@ class AlarmEditViewModel(
 
     fun setEnabled(enabled: Boolean) = _uiState.update { it.copy(enabled = enabled) }
 
+    fun setVibrate(vibrate: Boolean) = _uiState.update { it.copy(vibrate = vibrate) }
+
+    fun setRingtone(sound: AlarmSound) =
+        _uiState.update { it.copy(ringtoneUri = sound.toStored()) }
+
+    fun setSnoozeMinutes(minutes: Int) =
+        _uiState.update { it.copy(snoozeMinutes = minutes) }
+
     fun save(onSaved: () -> Unit) {
         val state = _uiState.value
-        val base = original
         val alarm = Alarm(
             id = alarmId,
             hour = state.hour,
@@ -92,9 +100,9 @@ class AlarmEditViewModel(
             days = state.days,
             label = state.label.trim(),
             enabled = state.enabled,
-            vibrate = base?.vibrate ?: true,
-            ringtoneUri = base?.ringtoneUri,
-            snoozeMinutes = base?.snoozeMinutes ?: Alarm.DEFAULT_SNOOZE_MINUTES,
+            vibrate = state.vibrate,
+            ringtoneUri = state.ringtoneUri,
+            snoozeMinutes = state.snoozeMinutes,
         )
         viewModelScope.launch {
             val savedId = repository.save(alarm)

@@ -1,5 +1,6 @@
 package io.github.fossile.clock.ui.alarm
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,8 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -32,13 +35,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fossile.clock.R
+import io.github.fossile.clock.model.AlarmSound
 import io.github.fossile.clock.model.DaysOfWeek
 import io.github.fossile.clock.ui.rememberAppContainer
 import io.github.fossile.clock.ui.util.rememberTimeFormatter
@@ -64,6 +70,8 @@ internal fun AlarmEditScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val formatTime = rememberTimeFormatter(use24HourFormat = null)
     var showTimePicker by remember { mutableStateOf(false) }
+    var showSoundPicker by remember { mutableStateOf(false) }
+    var showSnoozePicker by remember { mutableStateOf(false) }
 
     Scaffold(
         // Window insets are already applied by the app-level Scaffold that hosts the
@@ -147,6 +155,29 @@ internal fun AlarmEditScreen(
 
             Spacer(Modifier.height(16.dp))
 
+            AlarmOptionRow(
+                title = stringResource(R.string.alarm_vibrate),
+                trailing = {
+                    Switch(checked = state.vibrate, onCheckedChange = viewModel::setVibrate)
+                },
+            )
+            AlarmOptionRow(
+                title = stringResource(R.string.alarm_sound),
+                subtitle = rememberAlarmSoundTitle(state.ringtoneUri),
+                onClick = { showSoundPicker = true },
+            )
+            AlarmOptionRow(
+                title = stringResource(R.string.alarm_snooze),
+                subtitle = pluralStringResource(
+                    R.plurals.snooze_minutes,
+                    state.snoozeMinutes,
+                    state.snoozeMinutes,
+                ),
+                onClick = { showSnoozePicker = true },
+            )
+
+            Spacer(Modifier.height(8.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -185,6 +216,56 @@ internal fun AlarmEditScreen(
             },
         )
     }
+
+    if (showSoundPicker) {
+        AlarmSoundPickerDialog(
+            current = AlarmSound.fromStored(state.ringtoneUri),
+            onDismiss = { showSoundPicker = false },
+            onConfirm = { sound ->
+                viewModel.setRingtone(sound)
+                showSoundPicker = false
+            },
+        )
+    }
+
+    if (showSnoozePicker) {
+        SnoozeDurationDialog(
+            currentMinutes = state.snoozeMinutes,
+            onDismiss = { showSnoozePicker = false },
+            onConfirm = { minutes ->
+                viewModel.setSnoozeMinutes(minutes)
+                showSnoozePicker = false
+            },
+        )
+    }
+}
+
+/**
+ * One settings row in the editor. Rows with an [onClick] open a dialog; [trailing]
+ * holds an inline control such as the vibrate switch.
+ */
+@Composable
+private fun AlarmOptionRow(
+    title: String,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    ListItem(
+        modifier = if (onClick != null) {
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+        } else {
+            Modifier.fillMaxWidth()
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        headlineContent = { Text(title) },
+        supportingContent = if (subtitle == null) null else {
+            { Text(text = subtitle) }
+        },
+        trailingContent = trailing,
+    )
 }
 
 @Composable
