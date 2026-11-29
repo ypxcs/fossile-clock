@@ -4,13 +4,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.IBinder
-import android.os.PowerManager
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -28,9 +24,7 @@ import io.github.fossile.clock.model.AlarmSound
  */
 class AlarmRingingService : Service() {
 
-    private var player: MediaPlayer? = null
-    private var vibrator: Vibrator? = null
-    private var wakeLock: PowerManager.WakeLock? = null
+    private val ringer = Ringer(this)
 
     private var alarmId: Long = Alarm.NO_ID
     private var snoozeMinutes: Int = Alarm.DEFAULT_SNOOZE_MINUTES
@@ -77,9 +71,7 @@ class AlarmRingingService : Service() {
             },
         )
 
-        acquireWakeLock()
-        startPlayback()
-        startVibration()
+        ringer.start(alarmSoundCandidates(), vibrate)
 
         // Not sticky: a restart would arrive without the alarm's extras, so there
         // would be nothing to ring for.
@@ -87,41 +79,18 @@ class AlarmRingingService : Service() {
     }
 
     override fun onDestroy() {
-        releasePlayback()
+        ringer.stop()
         super.onDestroy()
     }
 
-    private fun startPlayback() {
-        // A second alarm can arrive while one is already ringing; drop the previous
-        // player instead of leaking it and playing both at once.
-        player?.runCatching { release() }
-        player = null
-
-        // A silent alarm deliberately has no candidates; a custom sound falls back
-        // to the default, so a deleted file still wakes the user.
+    /**
+     * A silent alarm deliberately has no candidates; a custom sound falls back to the
+     * device default, so a deleted file still wakes the user.
+     */
+    private fun alarmSoundCandidates(): List<String> {
         val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        player = sound.playbackCandidates(defaultUri?.toString())
-            .firstNotNullOfOrNull { AlarmSoundPlayer.open(this, it) }
-    }
-
-    private fun startVibration() {
-        vibrator?.cancel()
-        vibrator = null
-        if (!vibrate) return
-        val manager = getSystemService(Vibrator::class.java) ?: return
-        vibrator = manager
-        runCatching { manager.vibrate(VibrationEffect.createWaveform(VIBRATION_PATTERN, 0)) }
-    }
-
-    private fun acquireWakeLock() {
-        wakeLock?.runCatching { if (isHeld) release() }
-        wakeLock = null
-        val manager = getSystemService(PowerManager::class.java) ?: return
-        wakeLock = manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG).apply {
-            setReferenceCounted(false)
-            acquire(WAKE_LOCK_TIMEOUT_MILLIS)
-        }
+        return sound.playbackCandidates(defaultUri?.toString())
     }
 
     private fun snooze() {
@@ -132,24 +101,12 @@ class AlarmRingingService : Service() {
     }
 
     private fun stopRinging() {
-        releasePlayback()
+        ringer.stop()
         NotificationManagerCompat.from(this).cancel(AlarmNotifications.RINGING_NOTIFICATION_ID)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         // Lets the full-screen ringing activity dismiss itself.
         sendBroadcast(Intent(ACTION_RINGING_STOPPED).setPackage(packageName))
         stopSelf()
-    }
-
-    private fun releasePlayback() {
-        player?.runCatching {
-            if (isPlaying) stop()
-            release()
-        }
-        player = null
-        vibrator?.cancel()
-        vibrator = null
-        wakeLock?.runCatching { if (isHeld) release() }
-        wakeLock = null
     }
 
     companion object {
@@ -164,10 +121,6 @@ class AlarmRingingService : Service() {
         const val EXTRA_SNOOZE_MINUTES = "alarm_snooze_minutes"
         const val EXTRA_VIBRATE = "alarm_vibrate"
         const val EXTRA_RINGTONE_URI = "alarm_ringtone_uri"
-
-        private const val WAKE_LOCK_TAG = "FossileClock:ringing"
-        private const val WAKE_LOCK_TIMEOUT_MILLIS = 10 * 60 * 1000L
-        private val VIBRATION_PATTERN = longArrayOf(0, 800, 800)
 
         fun start(context: Context, alarm: Alarm) {
             val intent = Intent(context, AlarmRingingService::class.java).apply {
