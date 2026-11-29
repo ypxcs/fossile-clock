@@ -6,7 +6,9 @@ import io.github.fossile.clock.alarm.AlarmScheduler
 import io.github.fossile.clock.data.AlarmRepository
 import io.github.fossile.clock.data.local.ClockDatabase
 import io.github.fossile.clock.data.prefs.SettingsRepository
+import io.github.fossile.clock.data.prefs.TimerRepository
 import io.github.fossile.clock.data.prefs.settingsDataStore
+import io.github.fossile.clock.timer.TimerController
 
 /**
  * Manual dependency container, created once by [io.github.fossile.clock.ClockApplication]
@@ -28,6 +30,10 @@ class AppContainer(context: Context) {
     val alarmScheduler: AlarmScheduler = AlarmScheduler(appContext)
 
     val settingsRepository: SettingsRepository = SettingsRepository(appContext.settingsDataStore)
+
+    val timerRepository: TimerRepository = TimerRepository(appContext.settingsDataStore)
+
+    val timerController: TimerController = TimerController(appContext, timerRepository)
 
     private companion object {
         const val DATABASE_NAME = "clock.db"

@@ -59,4 +59,24 @@
     <string name="fsi_banner_title">Alarms can\'t open over the lock screen</string>
     <string name="fsi_banner_message">Allow full-screen notifications so alarms can take over the screen when they ring.</string>
     <string name="fsi_banner_action">Open settings</string>
+
+    <!-- Timer -->
+    <string name="timer_input_hours">Hours</string>
+    <string name="timer_input_minutes">Minutes</string>
+    <string name="timer_input_seconds">Seconds</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_preset_minutes">%dm</string>
+    <string name="timer_running_label">Counting down</string>
+    <string name="timer_paused_label">Paused</string>
+    <string name="timer_action_pause">Pause</string>
+    <string name="timer_action_resume">Resume</string>
+    <string name="timer_action_cancel">Cancel</string>
+    <string name="timer_action_stop">Stop</string>
+    <string name="timer_notification_title">Timer</string>
+    <string name="timer_notification_paused_title">Timer paused</string>
+    <string name="timer_finished_title">Timer finished</string>
+    <string name="timer_channel_progress_name">Timers</string>
+    <string name="timer_channel_progress_description">An active or paused countdown timer</string>
+    <string name="timer_channel_finished_name">Timer alarm</string>
+    <string name="timer_channel_finished_description">A timer that has finished and is ringing</string>
 </resources>

@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Re-arms every enabled alarm after a reboot, a clock/timezone change or an app
- * update, since the system drops pending alarms in those cases.
+ * update, since the system drops pending alarms in those cases. A running timer is
+ * re-armed the same way.
  *
  * It only schedules — never starts the ringing service, which Android 15 forbids
  * from a `BOOT_COMPLETED` receiver.
@@ -29,6 +30,7 @@ class BootReceiver : BroadcastReceiver() {
                 container.alarmRepository.getEnabledAlarms().forEach { alarm ->
                     container.alarmScheduler.schedule(alarm)
                 }
+                container.timerController.onBoot()
             } finally {
                 pendingResult.finish()
             }
