@@ -23,7 +23,7 @@ import io.github.fossile.clock.ui.alarm.AlarmEditRoute
 import io.github.fossile.clock.ui.alarm.AlarmListRoute
 import io.github.fossile.clock.ui.screens.ClockScreen
 import io.github.fossile.clock.ui.screens.StopwatchScreen
-import io.github.fossile.clock.ui.screens.TimerScreen
+import io.github.fossile.clock.ui.timer.TimerRoute
 
 private const val ARG_ALARM_ID = "alarmId"
 private const val ALARM_EDIT_ROUTE = "alarm_edit"
@@ -85,7 +85,7 @@ fun FossileClockApp() {
                 )
             }
 
-            composable(ClockDestination.Timer.route) { TimerScreen() }
+            composable(ClockDestination.Timer.route) { TimerRoute() }
             composable(ClockDestination.Stopwatch.route) { StopwatchScreen() }
 
             composable(

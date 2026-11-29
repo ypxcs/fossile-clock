@@ -8,7 +8,6 @@
     <string name="tab_stopwatch">Stopwatch</string>
 
     <string name="placeholder_clock">Local time and world clock will appear here.</string>
-    <string name="placeholder_timer">Countdown timers will appear here.</string>
     <string name="placeholder_stopwatch">Elapsed time and laps will appear here.</string>
 
     <!-- Alarm list -->
