@@ -140,6 +140,9 @@
     <string name="about_version">Version</string>
     <string name="about_license_title">License</string>
     <string name="about_license">Apache License 2.0</string>
+    <string name="about_check_for_updates">Check for updates</string>
+    <string name="about_opens_in_browser">Opens in browser</string>
+    <string name="about_no_browser">No browser is available to open GitHub Releases.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_offline_title">Offline by design</string>
     <string name="about_privacy_description">Fossile Clock works offline. It has no internet permission and sends no analytics or telemetry. App data stays on this device, and backups are disabled.</string>

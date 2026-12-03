@@ -17,9 +17,9 @@ Fossile Clock is an offline clock app for Android 8.0 and later. It has a local 
 
 ## How to download
 
-Once the first release is published, open **Releases** on GitHub and download the signed `fossile-clock-vX.Y.Z.apk`. Use the accompanying `.sha256` file to check the download.
+Download the signed `fossile-clock-vX.Y.Z.apk` from [GitHub Releases](https://github.com/ypxcs/fossile-clock/releases) and use the accompanying `.sha256` file to check the download. Until the first release is available, you can build the APK yourself.
 
-There is no public APK yet. See the [release setup guide](docs/releases.md) for how signed builds are published.
+See the [release setup guide](docs/releases.md) for how signed builds are published.
 
 ## Build it yourself
 
