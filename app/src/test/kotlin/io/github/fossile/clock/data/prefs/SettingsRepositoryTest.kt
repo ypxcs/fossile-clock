@@ -45,26 +45,44 @@ class SettingsRepositoryTest {
 
     @Test
     fun `unset preference reads as null`() = runTest {
-        assertNull(repository.use24HourFormat.first())
+        assertNull(repository.preferences.first().use24HourFormat)
     }
 
     @Test
     fun `set then read round trips`() = runTest {
         repository.setUse24HourFormat(true)
 
-        assertEquals(true, repository.use24HourFormat.first())
+        assertEquals(true, repository.preferences.first().use24HourFormat)
 
         repository.setUse24HourFormat(false)
 
-        assertEquals(false, repository.use24HourFormat.first())
+        assertEquals(false, repository.preferences.first().use24HourFormat)
     }
 
     @Test
     fun `clear returns the preference to null`() = runTest {
         repository.setUse24HourFormat(true)
 
-        repository.clearUse24HourFormat()
+        repository.setUse24HourFormat(null)
 
-        assertNull(repository.use24HourFormat.first())
+        assertNull(repository.preferences.first().use24HourFormat)
+    }
+
+    @Test
+    fun `appearance defaults to system theme and dynamic color`() = runTest {
+        assertEquals(AppPreferences(), repository.preferences.first())
+    }
+
+    @Test
+    fun `appearance changes preserve other preferences`() = runTest {
+        repository.setUse24HourFormat(false)
+        repository.setThemeMode(ThemeMode.Dark)
+        repository.setDynamicColor(false)
+
+        assertEquals(AppPreferences(ThemeMode.Dark, false, false), repository.preferences.first())
+
+        repository.setUse24HourFormat(null)
+        repository.setThemeMode(ThemeMode.Light)
+        assertEquals(AppPreferences(ThemeMode.Light, false, null), repository.preferences.first())
     }
 }

@@ -8,7 +8,6 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.fossile.clock.data.WorldClockCity
+import io.github.fossile.clock.ui.theme.LocalAppPreferences
+import io.github.fossile.clock.ui.util.appTimeFormat
 import java.text.DateFormat as JavaDateFormat
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -37,10 +38,11 @@ internal fun readWorldClock(
     cities: List<WorldClockCity>,
     nowMillis: Long = System.currentTimeMillis(),
     timeZone: TimeZone = TimeZone.getDefault(),
+    use24HourFormat: Boolean? = null,
 ): WorldClockReading {
     val instant = Date(nowMillis)
     val locale = context.resources.configuration.locales[0]
-    val time = DateFormat.getTimeFormat(context).apply { this.timeZone = timeZone }
+    val time = appTimeFormat(context, use24HourFormat).apply { this.timeZone = timeZone }
     val date = JavaDateFormat.getDateInstance(JavaDateFormat.FULL, locale).apply {
         this.timeZone = timeZone
     }
@@ -62,11 +64,14 @@ internal fun readWorldClock(
 internal fun rememberWorldClock(cities: List<WorldClockCity>): WorldClockReading {
     val context = LocalContext.current
     val locales = LocalConfiguration.current.locales
-    var reading by remember(context, locales, cities) { mutableStateOf(readWorldClock(context, cities)) }
+    val use24HourFormat = LocalAppPreferences.current.use24HourFormat
+    var reading by remember(context, locales, cities, use24HourFormat) {
+        mutableStateOf(readWorldClock(context, cities, use24HourFormat = use24HourFormat))
+    }
 
-    LifecycleStartEffect(context, locales, cities) {
+    LifecycleStartEffect(context, locales, cities, use24HourFormat) {
         fun refresh() {
-            reading = readWorldClock(context, cities)
+            reading = readWorldClock(context, cities, use24HourFormat = use24HourFormat)
         }
 
         val clockChanges = object : BroadcastReceiver() {

@@ -17,9 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.fossile.clock.ui.components.TabSpacing
 
 /**
- * Shared empty-state used by each top-level tab until the real feature lands.
+ * Illustrated empty state for the alarm list.
  */
 @Composable
 internal fun PlaceholderScreen(
@@ -31,7 +32,7 @@ internal fun PlaceholderScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = TabSpacing.Margin),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

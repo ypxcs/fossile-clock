@@ -4,16 +4,16 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,7 +30,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fossile.clock.R
@@ -42,7 +41,12 @@ import io.github.fossile.clock.ui.clock.WorldClockUiState
 import io.github.fossile.clock.ui.clock.WorldClockViewModel
 import io.github.fossile.clock.ui.clock.rememberWorldClock
 import io.github.fossile.clock.ui.clock.worldClockCityLocation
+import io.github.fossile.clock.ui.components.TabAddAction
+import io.github.fossile.clock.ui.components.TabLayout
+import io.github.fossile.clock.ui.components.TabSpacing
+import io.github.fossile.clock.ui.components.TimeReadout
 import io.github.fossile.clock.ui.rememberAppContainer
+import io.github.fossile.clock.ui.theme.tabTime
 import kotlin.math.abs
 
 @Composable
@@ -72,54 +76,53 @@ fun ClockScreen(modifier: Modifier = Modifier) {
     }
     val reading = rememberWorldClock(savedCities)
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    TabLayout(
+        modifier = modifier,
+        actions = if (ready != null) ({
+            TabAddAction(stringResource(R.string.world_clock_add_city)) { showPicker = true }
+        }) else null,
     ) {
-        item { LocalClockHeader(reading.local) }
-        item {
-            Text(
-                text = stringResource(R.string.world_clock_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
-            )
-        }
-        when (uiState) {
-            WorldClockUiState.Loading -> item {
-                CircularProgressIndicator(Modifier.padding(horizontal = 24.dp))
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(TabSpacing.Margin),
+            verticalArrangement = Arrangement.spacedBy(TabSpacing.Gap),
+        ) {
+            item { LocalClockHeader(reading.local) }
+            item {
+                Text(
+                    text = stringResource(R.string.world_clock_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = TabSpacing.Section),
+                )
             }
-            WorldClockUiState.LoadFailed -> item {
-                Column(Modifier.padding(horizontal = 24.dp)) {
-                    Text(stringResource(R.string.world_clock_load_failed))
-                    TextButton(onClick = clock::retryLoad) {
-                        Text(stringResource(R.string.world_clock_retry))
+            when (uiState) {
+                WorldClockUiState.Loading -> item { CircularProgressIndicator() }
+                WorldClockUiState.LoadFailed -> item {
+                    Column {
+                        Text(stringResource(R.string.world_clock_load_failed))
+                        TextButton(onClick = clock::retryLoad) {
+                            Text(stringResource(R.string.world_clock_retry))
+                        }
                     }
                 }
-            }
-            is WorldClockUiState.Ready -> {
-                if (savedCities.isEmpty()) item {
-                    Text(
-                        text = stringResource(R.string.world_clock_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                    )
-                }
-                item {
-                    Button(onClick = { showPicker = true }, modifier = Modifier.padding(horizontal = 24.dp)) {
-                        Text(stringResource(R.string.world_clock_add_city))
+                is WorldClockUiState.Ready -> {
+                    if (savedCities.isEmpty()) item {
+                        Text(
+                            text = stringResource(R.string.world_clock_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                }
-                if (hasWriteError) item {
-                    Text(
-                        text = stringResource(R.string.world_clock_save_failed),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                    )
-                }
-                items(savedCities, key = { it.id }) { city ->
-                    WorldClockRow(city, reading.cities.getValue(city.id)) { clock.setSaved(city, false) }
+                    if (hasWriteError) item {
+                        Text(
+                            text = stringResource(R.string.world_clock_save_failed),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    items(savedCities, key = { it.id }) { city ->
+                        HorizontalDivider()
+                        WorldClockRow(city, reading.cities.getValue(city.id)) { clock.setSaved(city, false) }
+                    }
                 }
             }
         }
@@ -129,15 +132,11 @@ fun ClockScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun LocalClockHeader(reading: LocalClockReading) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(TabSpacing.Gap),
     ) {
-        Text(
-            text = reading.time,
-            style = MaterialTheme.typography.displayLarge,
-            textAlign = TextAlign.Center,
-        )
+        TimeReadout(reading.time)
         Text(
             text = reading.date,
             style = MaterialTheme.typography.titleMedium,
@@ -159,22 +158,30 @@ private fun WorldClockRow(city: WorldClockCity, reading: CityClockReading, onRem
             count,
         )
     }
-    ListItem(
-        headlineContent = {
-            Column {
-                Text(city.name)
-                Text(reading.time, style = MaterialTheme.typography.titleLarge)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = TabSpacing.Gap),
+        horizontalArrangement = Arrangement.spacedBy(TabSpacing.Gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(city.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = worldClockCityLocation(city, locale),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            Text(reading.time, style = MaterialTheme.typography.tabTime, textAlign = TextAlign.End)
+            if (dayLabel != null) {
+                Text(dayLabel, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End)
             }
-        },
-        overlineContent = { Text(worldClockCityLocation(city, locale)) },
-        supportingContent = if (dayLabel != null) ({ Text(dayLabel) }) else null,
-        trailingContent = {
-            IconButton(onClick = onRemove) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_close),
-                    contentDescription = stringResource(R.string.world_clock_remove, city.name),
-                )
-            }
-        },
-    )
+        }
+        IconButton(onClick = onRemove) {
+            Icon(
+                painter = painterResource(R.drawable.ic_close),
+                contentDescription = stringResource(R.string.world_clock_remove, city.name),
+            )
+        }
+    }
 }

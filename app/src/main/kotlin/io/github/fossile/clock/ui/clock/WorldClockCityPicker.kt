@@ -2,6 +2,7 @@ package io.github.fossile.clock.ui.clock
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -14,7 +15,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.fossile.clock.R
 import io.github.fossile.clock.data.WorldClockCity
 import io.github.fossile.clock.data.searchWorldClockCities
+import io.github.fossile.clock.ui.components.TabAction
+import io.github.fossile.clock.ui.components.TabActions
+import io.github.fossile.clock.ui.components.TabLayout
+import io.github.fossile.clock.ui.components.TabSpacing
 import java.util.Locale
 
 @Composable
@@ -44,34 +47,35 @@ internal fun WorldClockCityPicker(
     val locale = LocalConfiguration.current.locales[0]
     val results = remember(cities, query, locale) { searchWorldClockCities(cities, query, locale) }
 
-    Column(
-        modifier = modifier.fillMaxSize().imePadding(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    TabLayout(
+        modifier = modifier.imePadding(),
+        actions = { TabActions(TabAction(stringResource(R.string.world_clock_done), onBack)) },
     ) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text(stringResource(R.string.world_clock_done))
-        }
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text(stringResource(R.string.world_clock_search)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-        )
-        if (hasWriteError) {
-            Text(
-                text = stringResource(R.string.world_clock_save_failed),
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = 24.dp),
+        Column(
+            modifier = Modifier.fillMaxSize().padding(top = TabSpacing.Margin),
+            verticalArrangement = Arrangement.spacedBy(TabSpacing.Gap),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text(stringResource(R.string.world_clock_search)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = TabSpacing.Margin),
             )
-        }
-        if (results.isEmpty()) {
-            Text(
-                text = stringResource(R.string.world_clock_no_results),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            )
-        } else {
-            LazyColumn {
+            if (hasWriteError) {
+                Text(
+                    text = stringResource(R.string.world_clock_save_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = TabSpacing.Margin),
+                )
+            }
+            LazyColumn(contentPadding = PaddingValues(bottom = TabSpacing.Margin)) {
+                if (results.isEmpty()) item {
+                    Text(
+                        text = stringResource(R.string.world_clock_no_results),
+                        modifier = Modifier.padding(horizontal = TabSpacing.Margin, vertical = TabSpacing.Gap),
+                    )
+                }
                 items(results, key = { it.id }) { city ->
                     ListItem(
                         headlineContent = { Text(city.name) },

@@ -68,7 +68,7 @@ internal fun AlarmEditScreen(
     onDone: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val formatTime = rememberTimeFormatter(use24HourFormat = null)
+    val formatTime = rememberTimeFormatter()
     var showTimePicker by remember { mutableStateOf(false) }
     var showSoundPicker by remember { mutableStateOf(false) }
     var showSnoozePicker by remember { mutableStateOf(false) }

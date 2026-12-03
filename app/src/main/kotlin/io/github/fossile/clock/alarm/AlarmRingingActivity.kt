@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
-import android.text.format.DateFormat
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,10 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -37,7 +34,7 @@ import androidx.core.content.ContextCompat
 import io.github.fossile.clock.R
 import io.github.fossile.clock.model.Alarm
 import io.github.fossile.clock.ui.theme.FossileClockTheme
-import java.util.Calendar
+import io.github.fossile.clock.ui.util.rememberTimeFormatter
 
 /**
  * Full-screen alert shown when an alarm fires, over the lock screen when the system
@@ -144,15 +141,7 @@ private fun RingingScreen(
     onStop: () -> Unit,
     onSnooze: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val formattedTime = remember(hour, minute) {
-        val calendar = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-        }
-        DateFormat.getTimeFormat(context).format(calendar.time)
-    }
+    val formattedTime = rememberTimeFormatter()(hour, minute)
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(

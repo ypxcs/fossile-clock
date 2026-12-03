@@ -8,10 +8,11 @@
     <string name="tab_stopwatch">Stopwatch</string>
 
     <!-- Alarm list -->
-    <string name="alarm_list_empty_description">Tap + to add your first alarm.</string>
+    <string name="alarm_list_empty_description">Add an alarm to get started.</string>
     <string name="action_add_alarm">Add alarm</string>
     <string name="action_more">More options</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
     <string name="action_ok">OK</string>
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
@@ -60,8 +61,11 @@
     <string name="timer_input_hours">Hours</string>
     <string name="timer_input_minutes">Minutes</string>
     <string name="timer_input_seconds">Seconds</string>
+    <string name="timer_unit_hours">h</string>
+    <string name="timer_unit_minutes">m</string>
+    <string name="timer_unit_seconds">s</string>
     <string name="timer_start">Start</string>
-    <string name="timer_preset_minutes">%dm</string>
+    <string name="timer_preset_minutes">%d min</string>
     <string name="timer_running_label">Counting down</string>
     <string name="timer_paused_label">Paused</string>
     <string name="timer_action_pause">Pause</string>
@@ -113,4 +117,25 @@
         <item quantity="one">Yesterday</item>
         <item quantity="other">%d days behind</item>
     </plurals>
+
+    <!-- Settings and About -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_system">Follow system</string>
+    <string name="settings_light">Light</string>
+    <string name="settings_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_description">Use colors from your device theme.</string>
+    <string name="settings_dynamic_color_unavailable">Available on Android 12 and later.</string>
+    <string name="settings_time">Time</string>
+    <string name="settings_time_format">Time format</string>
+    <string name="settings_12_hour">12-hour</string>
+    <string name="settings_24_hour">24-hour</string>
+    <string name="settings_save_failed">Couldn’t save the setting. Try again.</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_license">Licensed under Apache 2.0</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_description">Fossile Clock works offline. It has no internet permission and sends no analytics or telemetry. App data stays on this device, and backups are disabled.</string>
 </resources>

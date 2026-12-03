@@ -31,6 +31,24 @@ class LocalClockTest {
     }
 
     @Test
+    fun `app format overrides the system for both local time and saved cities`() {
+        val context = contextFor(Locale.US)
+        val city = city("new-york", "America/New_York")
+        val instant = Instant.parse("2026-12-02T17:04:52Z").toEpochMilli()
+        val zone = TimeZone.getTimeZone("UTC")
+
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
+        val military = readWorldClock(context, listOf(city), instant, zone, use24HourFormat = true)
+        assertEquals("17:04", military.local.time)
+        assertEquals("12:04", military.cities[city.id]?.time)
+
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
+        val twelveHour = readWorldClock(context, listOf(city), instant, zone, use24HourFormat = false)
+        assertEquals("5:04 PM", twelveHour.local.time.replace('\u202f', ' ').replace('\u00a0', ' '))
+        assertEquals("12:04 PM", twelveHour.cities.getValue(city.id).time.replace('\u202f', ' ').replace('\u00a0', ' '))
+    }
+
+    @Test
     fun `uses the screen locale for the date and the default time format`() {
         val context = contextFor(Locale.FRANCE)
         Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, null)

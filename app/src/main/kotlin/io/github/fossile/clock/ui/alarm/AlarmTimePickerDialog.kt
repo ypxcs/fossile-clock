@@ -1,6 +1,5 @@
 package io.github.fossile.clock.ui.alarm
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +14,11 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.fossile.clock.R
+import io.github.fossile.clock.ui.util.rememberAppUses24Hour
 
 /**
  * Material 3 dial time picker wrapped in a dialog. A plain [Dialog] is used (rather
@@ -33,11 +32,10 @@ fun AlarmTimePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (hour: Int, minute: Int) -> Unit,
 ) {
-    val context = LocalContext.current
     val timePickerState = rememberTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
-        is24Hour = DateFormat.is24HourFormat(context),
+        is24Hour = rememberAppUses24Hour(),
     )
 
     Dialog(onDismissRequest = onDismiss) {
