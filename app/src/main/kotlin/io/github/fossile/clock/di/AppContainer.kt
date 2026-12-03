@@ -9,6 +9,7 @@ import io.github.fossile.clock.data.local.ClockDatabase
 import io.github.fossile.clock.data.prefs.SettingsRepository
 import io.github.fossile.clock.data.prefs.StopwatchRepository
 import io.github.fossile.clock.data.prefs.TimerRepository
+import io.github.fossile.clock.data.prefs.WorldClockRepository
 import io.github.fossile.clock.data.prefs.settingsDataStore
 import io.github.fossile.clock.timer.TimerController
 
@@ -36,6 +37,8 @@ class AppContainer(context: Context) {
     val timerRepository: TimerRepository = TimerRepository(appContext.settingsDataStore)
 
     val timerController: TimerController = TimerController(appContext, timerRepository)
+
+    internal val worldClockRepository = WorldClockRepository(appContext.settingsDataStore, appContext.assets)
 
     internal val stopwatchRepository: StopwatchRepository by lazy {
         val bootCount = try {

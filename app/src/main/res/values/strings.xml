@@ -7,8 +7,6 @@
     <string name="tab_timer">Timer</string>
     <string name="tab_stopwatch">Stopwatch</string>
 
-    <string name="placeholder_clock">Local time and world clock will appear here.</string>
-
     <!-- Alarm list -->
     <string name="alarm_list_empty_description">Tap + to add your first alarm.</string>
     <string name="action_add_alarm">Add alarm</string>
@@ -92,4 +90,27 @@
     <string name="stopwatch_load_failed">Couldn’t load the stopwatch.</string>
     <string name="stopwatch_retry">Retry</string>
     <string name="stopwatch_save_failed">Couldn’t save the change. Try again.</string>
+
+    <!-- World clock -->
+    <string name="world_clock_title">World clock</string>
+    <string name="world_clock_empty">Add a city to see its local time.</string>
+    <string name="world_clock_add_city">Add city</string>
+    <string name="world_clock_add_named_city">Add %1$s</string>
+    <string name="world_clock_remove">Remove %1$s</string>
+    <string name="world_clock_search">Search cities</string>
+    <string name="world_clock_no_results">No cities found.</string>
+    <string name="world_clock_done">Done</string>
+    <string name="world_clock_added">Added</string>
+    <string name="world_clock_region_country">%1$s, %2$s</string>
+    <string name="world_clock_load_failed">Couldn’t load world clocks.</string>
+    <string name="world_clock_retry">Retry</string>
+    <string name="world_clock_save_failed">Couldn’t save the change. Try again.</string>
+    <plurals name="world_clock_days_ahead">
+        <item quantity="one">Tomorrow</item>
+        <item quantity="other">%d days ahead</item>
+    </plurals>
+    <plurals name="world_clock_days_behind">
+        <item quantity="one">Yesterday</item>
+        <item quantity="other">%d days behind</item>
+    </plurals>
 </resources>

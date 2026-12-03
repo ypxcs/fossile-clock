@@ -1,0 +1,11 @@
+World Clock city catalog (world_clock_cities.tsv)
+
+Data from GeoNames, https://www.geonames.org/
+Source: cities15000.zip and admin1CodesASCII.txt, retrieved 2026-12-02
+https://download.geonames.org/export/dump/
+
+Licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+
+Fossile Clock selects a subset of cities, trims fields, and uses familiar
+display names for some cities. GeoNames provides the data as is.
