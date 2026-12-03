@@ -23,7 +23,7 @@ See the [release setup guide](docs/releases.md) for how signed builds are publis
 
 ## Build it yourself
 
-Install **JDK 21**, **Android SDK Platform 37.0**, and **Build Tools 37.0.0**. Point `ANDROID_HOME` to your SDK directory or open the project in Android Studio to configure the SDK. From the repo root:
+Install **Eclipse Temurin JDK 21**, **Android SDK Platform 37.0**, and **Build Tools 37.0.0**. Point `ANDROID_HOME` to your SDK directory or open the project in Android Studio to configure the SDK. `gradle/gradle-daemon-jvm.properties` pins the Gradle daemon to Temurin 21 whatever JDK starts the build, so a Temurin 21 installation is required rather than another vendor. From the repo root:
 
 ```sh
 ./gradlew :app:assembleDebug
