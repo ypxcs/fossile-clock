@@ -3,9 +3,12 @@ package io.github.fossile.clock.ui.alarm
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -39,11 +42,12 @@ fun SnoozeDurationDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.snooze_duration_title)) },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 SNOOZE_OPTIONS.forEach { minutes ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .selectable(
                                 selected = selected == minutes,
                                 role = Role.RadioButton,

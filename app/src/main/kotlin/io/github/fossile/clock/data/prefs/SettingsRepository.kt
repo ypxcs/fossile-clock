@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private const val SETTINGS_FILE = "settings"
+private const val DEFAULT_DYNAMIC_COLOR = false
 
 /** Process-wide DataStore instance; the delegate guarantees a single file handle. */
 val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = SETTINGS_FILE)
@@ -23,7 +24,7 @@ enum class ThemeMode { System, Light, Dark }
 
 data class AppPreferences(
     val themeMode: ThemeMode = ThemeMode.System,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = DEFAULT_DYNAMIC_COLOR,
     val use24HourFormat: Boolean? = null,
 )
 
@@ -35,7 +36,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         .map { stored ->
             AppPreferences(
                 themeMode = ThemeMode.entries.firstOrNull { it.name == stored[THEME_MODE] } ?: ThemeMode.System,
-                dynamicColor = stored[DYNAMIC_COLOR] ?: true,
+                dynamicColor = stored[DYNAMIC_COLOR] ?: DEFAULT_DYNAMIC_COLOR,
                 use24HourFormat = stored[USE_24_HOUR_FORMAT],
             )
         }

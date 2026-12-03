@@ -11,6 +11,8 @@
     <string name="alarm_list_empty_description">Add an alarm to get started.</string>
     <string name="action_add_alarm">Add alarm</string>
     <string name="action_more">More options</string>
+    <string name="alarm_switch_description">Alarm at %1$s, %2$s</string>
+    <string name="alarm_more_description">More options for alarm at %1$s, %2$s</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_back">Back</string>
     <string name="action_ok">OK</string>
@@ -31,6 +33,7 @@
     <string name="repeat_label">Repeat</string>
     <string name="time_picker_title">Set time</string>
     <string name="delete_alarm_title">Delete alarm?</string>
+    <string name="delete_alarm_action">Delete alarm</string>
     <string name="delete_alarm_message">This alarm will be removed permanently.</string>
     <string name="alarm_vibrate">Vibrate</string>
     <string name="alarm_sound">Alarm sound</string>
@@ -103,8 +106,7 @@
     <string name="world_clock_remove">Remove %1$s</string>
     <string name="world_clock_search">Search cities</string>
     <string name="world_clock_no_results">No cities found.</string>
-    <string name="world_clock_done">Done</string>
-    <string name="world_clock_added">Added</string>
+    <string name="world_clock_added">%1$s, added</string>
     <string name="world_clock_region_country">%1$s, %2$s</string>
     <string name="world_clock_load_failed">Couldn’t load world clocks.</string>
     <string name="world_clock_retry">Retry</string>
@@ -126,7 +128,7 @@
     <string name="settings_light">Light</string>
     <string name="settings_dark">Dark</string>
     <string name="settings_dynamic_color">Dynamic color</string>
-    <string name="settings_dynamic_color_description">Use colors from your device theme.</string>
+    <string name="settings_dynamic_color_description">Use your device’s color palette. Some palettes use more muted accents.</string>
     <string name="settings_dynamic_color_unavailable">Available on Android 12 and later.</string>
     <string name="settings_time">Time</string>
     <string name="settings_time_format">Time format</string>
@@ -134,8 +136,11 @@
     <string name="settings_24_hour">24-hour</string>
     <string name="settings_save_failed">Couldn’t save the setting. Try again.</string>
     <string name="about_title">About</string>
-    <string name="about_version">Version %1$s</string>
-    <string name="about_license">Licensed under Apache 2.0</string>
+    <string name="about_app_information">App information</string>
+    <string name="about_version">Version</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license">Apache License 2.0</string>
     <string name="about_privacy_title">Privacy</string>
+    <string name="about_offline_title">Offline by design</string>
     <string name="about_privacy_description">Fossile Clock works offline. It has no internet permission and sends no analytics or telemetry. App data stays on this device, and backups are disabled.</string>
 </resources>

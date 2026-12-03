@@ -5,15 +5,14 @@ import androidx.annotation.StringRes
 import io.github.fossile.clock.R
 
 /**
- * Top-level destinations shown in the bottom navigation bar.
+ * Tabs within the home destination.
  */
 enum class ClockDestination(
-    val route: String,
     @StringRes val labelRes: Int,
     @DrawableRes val iconRes: Int,
 ) {
-    Clock("clock", R.string.tab_clock, R.drawable.ic_tab_clock),
-    Alarm("alarm", R.string.tab_alarm, R.drawable.ic_tab_alarm),
-    Timer("timer", R.string.tab_timer, R.drawable.ic_tab_timer),
-    Stopwatch("stopwatch", R.string.tab_stopwatch, R.drawable.ic_tab_stopwatch),
+    Clock(R.string.tab_clock, R.drawable.ic_tab_clock),
+    Alarm(R.string.tab_alarm, R.drawable.ic_tab_alarm),
+    Timer(R.string.tab_timer, R.drawable.ic_tab_timer),
+    Stopwatch(R.string.tab_stopwatch, R.drawable.ic_tab_stopwatch),
 }

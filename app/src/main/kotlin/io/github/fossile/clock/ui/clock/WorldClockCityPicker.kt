@@ -1,12 +1,14 @@
 package io.github.fossile.clock.ui.clock
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -21,15 +23,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.fossile.clock.R
 import io.github.fossile.clock.data.WorldClockCity
 import io.github.fossile.clock.data.searchWorldClockCities
-import io.github.fossile.clock.ui.components.TabAction
-import io.github.fossile.clock.ui.components.TabActions
 import io.github.fossile.clock.ui.components.TabLayout
 import io.github.fossile.clock.ui.components.TabSpacing
 import java.util.Locale
@@ -40,17 +42,13 @@ internal fun WorldClockCityPicker(
     savedIds: Set<String>,
     hasWriteError: Boolean,
     onAdd: (WorldClockCity) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val locale = LocalConfiguration.current.locales[0]
     val results = remember(cities, query, locale) { searchWorldClockCities(cities, query, locale) }
 
-    TabLayout(
-        modifier = modifier.imePadding(),
-        actions = { TabActions(TabAction(stringResource(R.string.world_clock_done), onBack)) },
-    ) {
+    TabLayout(modifier = modifier.imePadding()) {
         Column(
             modifier = Modifier.fillMaxSize().padding(top = TabSpacing.Margin),
             verticalArrangement = Arrangement.spacedBy(TabSpacing.Gap),
@@ -81,14 +79,20 @@ internal fun WorldClockCityPicker(
                         headlineContent = { Text(city.name) },
                         supportingContent = { Text(worldClockCityLocation(city, locale)) },
                         trailingContent = {
-                            if (city.id in savedIds) {
-                                Text(stringResource(R.string.world_clock_added))
-                            } else {
-                                IconButton(onClick = { onAdd(city) }) {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                if (city.id in savedIds) {
                                     Icon(
-                                        painter = painterResource(R.drawable.ic_add),
-                                        contentDescription = stringResource(R.string.world_clock_add_named_city, city.name),
+                                        painter = painterResource(R.drawable.ic_check),
+                                        contentDescription = stringResource(R.string.world_clock_added, city.name),
+                                        tint = MaterialTheme.colorScheme.primary,
                                     )
+                                } else {
+                                    IconButton(onClick = { onAdd(city) }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_add),
+                                            contentDescription = stringResource(R.string.world_clock_add_named_city, city.name),
+                                        )
+                                    }
                                 }
                             }
                         },

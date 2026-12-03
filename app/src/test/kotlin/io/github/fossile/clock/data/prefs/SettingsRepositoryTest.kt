@@ -69,8 +69,18 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `appearance defaults to system theme and dynamic color`() = runTest {
-        assertEquals(AppPreferences(), repository.preferences.first())
+    fun `appearance defaults to system theme and the app palette`() = runTest {
+        val expected = AppPreferences(themeMode = ThemeMode.System, dynamicColor = false)
+        assertEquals(expected, AppPreferences())
+        assertEquals(expected, repository.preferences.first())
+    }
+
+    @Test
+    fun `an explicit dynamic color opt-in is preserved when other settings change`() = runTest {
+        repository.setDynamicColor(true)
+        repository.setThemeMode(ThemeMode.Light)
+
+        assertEquals(AppPreferences(themeMode = ThemeMode.Light, dynamicColor = true), repository.preferences.first())
     }
 
     @Test

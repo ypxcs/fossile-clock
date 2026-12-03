@@ -1,7 +1,9 @@
 package io.github.fossile.clock.ui
 
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -15,18 +17,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.fossile.clock.R
@@ -39,111 +46,140 @@ import io.github.fossile.clock.ui.settings.SettingsScreen
 import io.github.fossile.clock.ui.timer.TimerRoute
 
 private const val ARG_ALARM_ID = "alarmId"
+internal const val HOME_ROUTE = "home"
 private const val ALARM_EDIT_ROUTE = "alarm_edit"
 private const val ALARM_EDIT_ROUTE_PATTERN = "$ALARM_EDIT_ROUTE?$ARG_ALARM_ID={$ARG_ALARM_ID}"
 private const val SETTINGS_ROUTE = "settings"
 private const val ABOUT_ROUTE = "about"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FossileClockApp() {
-    val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
-    val currentRoute = currentDestination?.route
-    val tab = ClockDestination.entries.firstOrNull { it.route == currentRoute }
+    // A task restored after an upgrade may still contain the old per-tab navigation stack.
+    val navController = key(HOME_ROUTE) { rememberNavController() }
+    NavHost(
+        navController = navController,
+        startDestination = HOME_ROUTE,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        fossileDestinations(navController)
+    }
+}
 
+internal fun NavGraphBuilder.fossileDestinations(navController: NavController) {
+    val goBack: () -> Unit = { navController.popBackStack() }
+    composable(HOME_ROUTE) {
+        ClockHome(
+            onSettings = { navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true } },
+            onAbout = { navController.navigate(ABOUT_ROUTE) { launchSingleTop = true } },
+            onAddAlarm = { navController.navigate(ALARM_EDIT_ROUTE) { launchSingleTop = true } },
+            onEditAlarm = { id ->
+                navController.navigate("$ALARM_EDIT_ROUTE?$ARG_ALARM_ID=$id") { launchSingleTop = true }
+            },
+        )
+    }
+    composable(SETTINGS_ROUTE) {
+        DetailPage(stringResource(R.string.settings_title), goBack) { SettingsScreen() }
+    }
+    composable(ABOUT_ROUTE) {
+        DetailPage(stringResource(R.string.about_title), goBack) { AboutScreen() }
+    }
+    composable(
+        route = ALARM_EDIT_ROUTE_PATTERN,
+        arguments = listOf(
+            navArgument(ARG_ALARM_ID) {
+                type = NavType.LongType
+                defaultValue = 0L
+            },
+        ),
+    ) { entry ->
+        AlarmEditRoute(
+            alarmId = entry.arguments?.getLong(ARG_ALARM_ID) ?: 0L,
+            onDone = goBack,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ClockHome(
+    onSettings: () -> Unit,
+    onAbout: () -> Unit,
+    onAddAlarm: () -> Unit,
+    onEditAlarm: (Long) -> Unit,
+) {
+    var tab by rememberSaveable { mutableStateOf(ClockDestination.Clock) }
+    var showCityPicker by rememberSaveable { mutableStateOf(false) }
+    val tabState = rememberSaveableStateHolder()
+    val pickerOpen = tab == ClockDestination.Clock && showCityPicker
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val closePicker = { showCityPicker = false }
+    BackHandler(enabled = pickerOpen && lifecycleState == Lifecycle.State.RESUMED, onBack = closePicker)
+
+    // Keep the chrome and its opaque background inside the animated destination.
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         topBar = {
-            when {
-                tab != null -> TopAppBar(
-                    title = { Text(stringResource(tab.labelRes)) },
-                    actions = {
-                        AppOverflowMenu(
-                            onSettings = { navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true } },
-                            onAbout = { navController.navigate(ABOUT_ROUTE) { launchSingleTop = true } },
-                        )
-                    },
-                )
-                currentRoute == SETTINGS_ROUTE || currentRoute == ABOUT_ROUTE -> TopAppBar(
-                    title = {
-                        Text(stringResource(if (currentRoute == SETTINGS_ROUTE) R.string.settings_title else R.string.about_title))
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
-                        }
-                    },
-                )
-            }
+            TopAppBar(
+                title = { Text(stringResource(if (pickerOpen) R.string.world_clock_add_city else tab.labelRes)) },
+                navigationIcon = { if (pickerOpen) AppBackButton(closePicker) },
+                actions = { if (!pickerOpen) AppOverflowMenu(onSettings, onAbout) },
+            )
         },
         bottomBar = {
-            if (tab != null) {
-                NavigationBar {
-                    ClockDestination.entries.forEach { destination ->
-                        val selected = currentDestination?.hierarchy?.any {
-                            it.route == destination.route
-                        } == true
-                        val label = stringResource(destination.labelRes)
-
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(destination.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(destination.iconRes),
-                                    contentDescription = null,
-                                )
-                            },
-                            label = { Text(label) },
-                        )
-                    }
+            NavigationBar {
+                ClockDestination.entries.forEach { destination ->
+                    NavigationBarItem(
+                        selected = tab == destination,
+                        onClick = { tab = destination },
+                        icon = {
+                            Icon(painterResource(destination.iconRes), contentDescription = null)
+                        },
+                        label = { Text(stringResource(destination.labelRes)) },
+                    )
                 }
             }
         },
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = ClockDestination.Clock.route,
-            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+        Box(
+            Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
-            composable(ClockDestination.Clock.route) { ClockScreen() }
-
-            composable(ClockDestination.Alarm.route) {
-                AlarmListRoute(
-                    onAddAlarm = { navController.navigate(ALARM_EDIT_ROUTE) },
-                    onEditAlarm = { id -> navController.navigate("$ALARM_EDIT_ROUTE?$ARG_ALARM_ID=$id") },
-                )
-            }
-
-            composable(ClockDestination.Timer.route) { TimerRoute() }
-            composable(ClockDestination.Stopwatch.route) { StopwatchScreen() }
-            composable(SETTINGS_ROUTE) { SettingsScreen() }
-            composable(ABOUT_ROUTE) { AboutScreen() }
-
-            composable(
-                route = ALARM_EDIT_ROUTE_PATTERN,
-                arguments = listOf(
-                    navArgument(ARG_ALARM_ID) {
-                        type = NavType.LongType
-                        defaultValue = 0L
-                    },
-                ),
-            ) { entry ->
-                AlarmEditRoute(
-                    alarmId = entry.arguments?.getLong(ARG_ALARM_ID) ?: 0L,
-                    onDone = { navController.popBackStack() },
-                )
+            tabState.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    ClockDestination.Clock -> ClockScreen(
+                        showPicker = showCityPicker,
+                        onAddCityClick = { showCityPicker = true },
+                    )
+                    ClockDestination.Alarm -> AlarmListRoute(onAddAlarm, onEditAlarm)
+                    ClockDestination.Timer -> TimerRoute()
+                    ClockDestination.Stopwatch -> StopwatchScreen()
+                }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DetailPage(title: String, goBack: () -> Unit, content: @Composable () -> Unit) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = { AppBackButton(goBack) },
+            )
+        },
+    ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun AppBackButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
     }
 }
 

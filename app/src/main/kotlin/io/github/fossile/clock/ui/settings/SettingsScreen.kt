@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.fossile.clock.R
 import io.github.fossile.clock.data.prefs.ThemeMode
+import io.github.fossile.clock.ui.components.SettingsSection
 import io.github.fossile.clock.ui.components.TabLayout
 import io.github.fossile.clock.ui.components.TabSpacing
 import io.github.fossile.clock.ui.rememberAppContainer
@@ -127,16 +128,6 @@ internal fun SettingsScreen() {
         )
         null -> Unit
     }
-}
-
-@Composable
-private fun SettingsSection(titleRes: Int) {
-    Text(
-        text = stringResource(titleRes),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = TabSpacing.Margin, vertical = TabSpacing.Gap),
-    )
 }
 
 @Composable

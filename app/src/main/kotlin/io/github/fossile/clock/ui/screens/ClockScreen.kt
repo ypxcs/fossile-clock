@@ -1,7 +1,7 @@
 package io.github.fossile.clock.ui.screens
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,10 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -50,24 +47,33 @@ import io.github.fossile.clock.ui.theme.tabTime
 import kotlin.math.abs
 
 @Composable
-fun ClockScreen(modifier: Modifier = Modifier) {
+internal fun ClockScreen(
+    showPicker: Boolean,
+    onAddCityClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val container = rememberAppContainer()
     val clock: WorldClockViewModel = viewModel(factory = WorldClockViewModel.factory(container))
     val uiState by clock.uiState.collectAsStateWithLifecycle()
     val hasWriteError by clock.hasWriteError.collectAsStateWithLifecycle()
     val ready = uiState as? WorldClockUiState.Ready
-    var showPicker by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = showPicker && ready != null) { showPicker = false }
 
-    if (showPicker && ready != null) {
-        WorldClockCityPicker(
-            cities = ready.catalog,
-            savedIds = ready.savedIds,
-            hasWriteError = hasWriteError,
-            onAdd = { clock.setSaved(it, true) },
-            onBack = { showPicker = false },
-            modifier = modifier,
-        )
+    if (showPicker) {
+        when (val state = uiState) {
+            is WorldClockUiState.Ready -> WorldClockCityPicker(
+                cities = state.catalog,
+                savedIds = state.savedIds,
+                hasWriteError = hasWriteError,
+                onAdd = { clock.setSaved(it, true) },
+                modifier = modifier,
+            )
+            WorldClockUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            WorldClockUiState.LoadFailed -> Box(modifier.padding(TabSpacing.Margin)) {
+                WorldClockLoadError(clock::retryLoad)
+            }
+        }
         return
     }
 
@@ -79,7 +85,7 @@ fun ClockScreen(modifier: Modifier = Modifier) {
     TabLayout(
         modifier = modifier,
         actions = if (ready != null) ({
-            TabAddAction(stringResource(R.string.world_clock_add_city)) { showPicker = true }
+            TabAddAction(stringResource(R.string.world_clock_add_city), onAddCityClick)
         }) else null,
     ) {
         LazyColumn(
@@ -97,14 +103,7 @@ fun ClockScreen(modifier: Modifier = Modifier) {
             }
             when (uiState) {
                 WorldClockUiState.Loading -> item { CircularProgressIndicator() }
-                WorldClockUiState.LoadFailed -> item {
-                    Column {
-                        Text(stringResource(R.string.world_clock_load_failed))
-                        TextButton(onClick = clock::retryLoad) {
-                            Text(stringResource(R.string.world_clock_retry))
-                        }
-                    }
-                }
+                WorldClockUiState.LoadFailed -> item { WorldClockLoadError(clock::retryLoad) }
                 is WorldClockUiState.Ready -> {
                     if (savedCities.isEmpty()) item {
                         Text(
@@ -126,6 +125,14 @@ fun ClockScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WorldClockLoadError(onRetry: () -> Unit) {
+    Column {
+        Text(stringResource(R.string.world_clock_load_failed))
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.world_clock_retry)) }
     }
 }
 

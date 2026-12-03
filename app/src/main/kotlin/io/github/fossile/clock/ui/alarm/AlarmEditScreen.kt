@@ -1,22 +1,30 @@
 package io.github.fossile.clock.ui.alarm
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -24,6 +32,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,20 +41,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fossile.clock.R
 import io.github.fossile.clock.model.AlarmSound
 import io.github.fossile.clock.model.DaysOfWeek
+import io.github.fossile.clock.ui.components.TabSpacing
 import io.github.fossile.clock.ui.rememberAppContainer
 import io.github.fossile.clock.ui.util.rememberTimeFormatter
 import java.time.DayOfWeek
@@ -72,11 +88,10 @@ internal fun AlarmEditScreen(
     var showTimePicker by remember { mutableStateOf(false) }
     var showSoundPicker by remember { mutableStateOf(false) }
     var showSnoozePicker by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        // Window insets are already applied by the app-level Scaffold that hosts the
-        // NavHost; zeroing them here avoids double system-bar padding.
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = {
@@ -115,7 +130,8 @@ internal fun AlarmEditScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
@@ -127,6 +143,7 @@ internal fun AlarmEditScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -191,12 +208,16 @@ internal fun AlarmEditScreen(
             }
 
             if (!state.isNew) {
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { viewModel.delete(onDeleted = onDone) }) {
-                    Text(
-                        text = stringResource(R.string.action_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                Spacer(Modifier.height(TabSpacing.Section))
+                Button(
+                    onClick = { showDeleteConfirmation = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Text(stringResource(R.string.delete_alarm_action))
                 }
             }
 
@@ -238,6 +259,16 @@ internal fun AlarmEditScreen(
             },
         )
     }
+
+    if (showDeleteConfirmation && state.isLoaded && !state.isNew) {
+        DeleteAlarmDialog(
+            onConfirm = {
+                showDeleteConfirmation = false
+                viewModel.delete(onDeleted = onDone)
+            },
+            onDismiss = { showDeleteConfirmation = false },
+        )
+    }
 }
 
 /**
@@ -274,23 +305,45 @@ private fun RepeatDaySelector(
     onToggle: (DayOfWeek) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    val daySize = 48.dp
+    val dayGap = 4.dp
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.repeat_label),
             style = MaterialTheme.typography.titleSmall,
         )
         Spacer(Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            DayOfWeek.entries.forEach { day ->
-                FilterChip(
-                    selected = selected.contains(day),
-                    onClick = { onToggle(day) },
-                    label = { Text(day.getDisplayName(TextStyle.NARROW, locale)) },
-                    modifier = Modifier.weight(1f),
-                )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val dayCount = DayOfWeek.entries.size
+            val fitsOneRow = maxWidth >= daySize * dayCount + dayGap * (dayCount - 1)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = if (fitsOneRow) dayCount else 4,
+                horizontalArrangement = Arrangement.spacedBy(dayGap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(dayGap),
+            ) {
+                DayOfWeek.entries.forEach { day ->
+                    val checked = selected.contains(day)
+                    val fullName = day.getDisplayName(TextStyle.FULL, locale)
+                    val colors = MaterialTheme.colorScheme
+                    Surface(
+                        modifier = Modifier.size(daySize).clip(CircleShape)
+                            .toggleable(checked, role = Role.Checkbox, onValueChange = { onToggle(day) })
+                            .semantics { contentDescription = fullName },
+                        shape = CircleShape,
+                        color = if (checked) colors.primary else colors.surface,
+                        contentColor = if (checked) colors.onPrimary else colors.onSurface,
+                        border = if (checked) null else BorderStroke(1.dp, colors.outline),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                day.getDisplayName(TextStyle.NARROW, locale),
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

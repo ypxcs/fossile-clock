@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -18,7 +17,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fossile.clock.R
@@ -119,6 +119,7 @@ private fun AlarmRow(
     onDelete: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val details = alarmSecondaryText(alarm)
 
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
@@ -135,18 +136,23 @@ private fun AlarmRow(
         },
         supportingContent = {
             Text(
-                text = alarmSecondaryText(alarm),
+                text = details,
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = alarm.enabled, onCheckedChange = onToggleEnabled)
+                val switchLabel = stringResource(R.string.alarm_switch_description, timeText, details)
+                Switch(
+                    checked = alarm.enabled,
+                    onCheckedChange = onToggleEnabled,
+                    modifier = Modifier.semantics { contentDescription = switchLabel },
+                )
                 Box {
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_more_vert),
-                            contentDescription = stringResource(R.string.action_more),
+                            contentDescription = stringResource(R.string.alarm_more_description, timeText, details),
                         )
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
@@ -159,28 +165,6 @@ private fun AlarmRow(
                         )
                     }
                 }
-            }
-        },
-    )
-}
-
-@Composable
-private fun DeleteAlarmDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delete_alarm_title)) },
-        text = { Text(stringResource(R.string.delete_alarm_message)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.action_delete))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
             }
         },
     )
