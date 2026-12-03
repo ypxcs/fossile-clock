@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/assets/fossile-clock.svg" width="112" height="112" alt="Fossile Clock app icon">
+  <img src="docs/assets/fossile-clock.png" width="112" height="112" alt="Fossile Clock app icon">
 </p>
 
 <h1 align="center">Fossile Clock</h1>
 
 <p align="center">
-  <img src="docs/assets/android.svg" width="28" height="28" alt="Android">
-  <img src="docs/assets/kotlin.svg" width="28" height="28" alt="Kotlin">
-  <img src="docs/assets/jetpackcompose.svg" width="28" height="28" alt="Jetpack Compose">
-  <img src="docs/assets/gradle.svg" width="28" height="28" alt="Gradle">
+  <img src="https://img.shields.io/badge/Android-2E7D32?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-1E5AA8?style=for-the-badge&amp;logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose">
+  <img src="https://img.shields.io/badge/Gradle-02303A?style=for-the-badge&amp;logo=gradle&amp;logoColor=white" alt="Gradle">
 </p>
 
 ## About

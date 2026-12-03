@@ -1,6 +1,0 @@
-Android, Kotlin, Jetpack Compose, and Gradle icon silhouettes are from Simple Icons
-(https://github.com/simple-icons/simple-icons), distributed under CC0 1.0
-(https://creativecommons.org/publicdomain/zero/1.0/). Colors have been adapted.
-The respective names and logos remain trademarks of their owners.
-
-fossile-clock.svg is adapted from Fossile Clock's Android launcher resources.
