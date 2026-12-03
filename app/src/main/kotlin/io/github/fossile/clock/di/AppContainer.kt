@@ -1,11 +1,13 @@
 package io.github.fossile.clock.di
 
 import android.content.Context
+import android.provider.Settings
 import androidx.room.Room
 import io.github.fossile.clock.alarm.AlarmScheduler
 import io.github.fossile.clock.data.AlarmRepository
 import io.github.fossile.clock.data.local.ClockDatabase
 import io.github.fossile.clock.data.prefs.SettingsRepository
+import io.github.fossile.clock.data.prefs.StopwatchRepository
 import io.github.fossile.clock.data.prefs.TimerRepository
 import io.github.fossile.clock.data.prefs.settingsDataStore
 import io.github.fossile.clock.timer.TimerController
@@ -34,6 +36,16 @@ class AppContainer(context: Context) {
     val timerRepository: TimerRepository = TimerRepository(appContext.settingsDataStore)
 
     val timerController: TimerController = TimerController(appContext, timerRepository)
+
+    internal val stopwatchRepository: StopwatchRepository by lazy {
+        val bootCount = try {
+            Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, -1)
+                .takeIf { it >= 0 }
+        } catch (_: SecurityException) {
+            null
+        }
+        StopwatchRepository(appContext.settingsDataStore, bootCount)
+    }
 
     private companion object {
         const val DATABASE_NAME = "clock.db"

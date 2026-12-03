@@ -8,7 +8,6 @@
     <string name="tab_stopwatch">Stopwatch</string>
 
     <string name="placeholder_clock">Local time and world clock will appear here.</string>
-    <string name="placeholder_stopwatch">Elapsed time and laps will appear here.</string>
 
     <!-- Alarm list -->
     <string name="alarm_list_empty_description">Tap + to add your first alarm.</string>
@@ -78,4 +77,19 @@
     <string name="timer_channel_progress_description">An active or paused countdown timer</string>
     <string name="timer_channel_finished_name">Timer alarm</string>
     <string name="timer_channel_finished_description">A timer that has finished and is ringing</string>
+
+    <!-- Stopwatch -->
+    <string name="stopwatch_start">Start</string>
+    <string name="stopwatch_pause">Pause</string>
+    <string name="stopwatch_resume">Resume</string>
+    <string name="stopwatch_lap">Lap</string>
+    <string name="stopwatch_reset">Reset</string>
+    <string name="stopwatch_lap_column">Lap</string>
+    <string name="stopwatch_duration_column">Lap time</string>
+    <string name="stopwatch_split_column">Split</string>
+    <string name="stopwatch_lap_number">%d</string>
+    <string name="stopwatch_lap_description">Lap %1$d, lap time %2$s, split %3$s</string>
+    <string name="stopwatch_load_failed">Couldn’t load the stopwatch.</string>
+    <string name="stopwatch_retry">Retry</string>
+    <string name="stopwatch_save_failed">Couldn’t save the change. Try again.</string>
 </resources>
